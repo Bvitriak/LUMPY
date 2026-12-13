@@ -1,0 +1,7 @@
+.next
+out
+pnpm-lock.yaml
+playwright-report
+test-results
+public
+next-env.d.ts

@@ -1,0 +1,16 @@
+name: Feature request
+description: Propose an improvement to the LUMPY landing page
+labels: [enhancement]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: User need and proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true

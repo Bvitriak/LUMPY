@@ -1,0 +1,60 @@
+:root {
+  color-scheme: dark;
+  --surface: #09090b;
+  --surface-elevated: #111114;
+  --text-primary: #f4f3ef;
+  --text-muted: #a4a4aa;
+  --accent: #ff9a3c;
+  --border-control: #626269;
+  --border-subtle: rgb(244 243 239 / 9%);
+  --typeface-body: Manrope, Arial, sans-serif;
+  --typeface-technical: "JetBrains Mono", ui-monospace, monospace;
+  --page-width: 1440px;
+  --page-margin: clamp(40px, calc(5.77vw - 19.08px), 64px);
+  --column-gap: clamp(16px, calc(1.92vw - 3.69px), 24px);
+  --section-spacing: clamp(88px, calc(5.77vw + 28.92px), 112px);
+  --section-gap: clamp(26px, calc(1.44vw + 11.23px), 32px);
+  --panel-padding: clamp(24px, calc(1.92vw + 4.31px), 32px);
+  --header-height: clamp(64px, calc(1.92vw + 44.31px), 72px);
+  --display-size: clamp(54px, calc(4.81vw + 4.77px), 74px);
+  --display-line: clamp(55px, calc(4.33vw + 10.69px), 73px);
+  --heading-size: clamp(44px, calc(3.37vw + 9.54px), 58px);
+  --heading-line: clamp(46px, calc(3.61vw + 9.08px), 61px);
+  --subheading-size: clamp(23px, calc(0.72vw + 16.61px), 27px);
+  --subheading-line: clamp(28px, calc(0.72vw + 21.61px), 32px);
+  --body-size: 16px;
+  --body-line: clamp(24px, calc(0.24vw + 21.54px), 25px);
+  --technical-size: 11px;
+  --technical-line: 16px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --page-margin: clamp(16px, calc(6vw - 7px), 40px);
+    --heading-size: 40px;
+    --heading-line: 43px;
+    --display-size: 47px;
+    --display-line: 49px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-margin: clamp(16px, 4.44vw, 28px);
+    --column-gap: 12px;
+    --section-spacing: 64px;
+    --section-gap: 22px;
+    --panel-padding: 16px;
+    --header-height: 66px;
+    --display-size: 38px;
+    --display-line: 40px;
+    --heading-size: 33px;
+    --heading-line: 36px;
+    --subheading-size: 21px;
+    --subheading-line: 25px;
+    --body-size: 15px;
+    --body-line: 23px;
+    --technical-size: 10px;
+    --technical-line: 15px;
+  }
+}

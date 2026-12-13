@@ -1,0 +1,28 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import typedLint from "typescript-eslint";
+
+export default defineConfig([
+  ...nextVitals,
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [typedLint.configs.strictTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
+    files: ["src/components/responsive-photo.tsx", "src/components/brand.tsx"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "playwright-report/**",
+    "test-results/**",
+    "next-env.d.ts",
+  ]),
+]);
