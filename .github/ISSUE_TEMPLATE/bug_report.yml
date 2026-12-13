@@ -1,0 +1,17 @@
+name: Bug report
+description: Report a reproducible issue on the LUMPY landing page
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page language, browser and viewport width.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
