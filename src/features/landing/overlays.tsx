@@ -21,7 +21,9 @@ import {
 import styles from "./landing.module.css";
 
 type Overlay =
-  { type: "menu" } | { type: "enquiry" } | { type: "case"; index: number };
+  | { type: "menu"; section: (typeof navigationSections)[number] | null }
+  | { type: "enquiry" }
+  | { type: "case"; index: number };
 
 type LandingInteraction = {
   openOverlay: (overlay: Overlay, trigger: HTMLButtonElement) => void;
@@ -94,7 +96,7 @@ export function LandingOverlays({
         {overlay?.type === "menu" && (
           <div className={styles.overlayContent}>
             <OverlayHeader
-              label="LUMPY"
+              label={content.navigation.menu}
               closeLabel={content.request.close}
               close={closeOverlay}
             />
@@ -105,18 +107,21 @@ export function LandingOverlays({
               {navigationSections.map((section, index) => (
                 <a
                   key={section}
-                  className={styles.secondaryButton}
+                  className={styles.menuSection}
                   href={`#${section}`}
+                  aria-current={
+                    section === overlay.section ? "location" : undefined
+                  }
                   onClick={() => {
                     overlayTrigger.current = null;
                     closeOverlay();
                   }}
                 >
                   {content.navigation.links[index]}
+                  <span className={styles.sectionTick} aria-hidden="true" />
                 </a>
               ))}
             </nav>
-            <p className={styles.technical}>{content.navigation.estimate}</p>
           </div>
         )}
         {overlay?.type === "case" && (
@@ -134,7 +139,6 @@ export function LandingOverlays({
           />
         )}
       </dialog>
-      <IntroSequence content={content} />
     </LandingInteractionContext.Provider>
   );
 }
@@ -359,50 +363,6 @@ function EnquiryOverlay({
         </>
       )}
     </div>
-  );
-}
-
-function IntroSequence({ content }: { content: LandingContent }) {
-  const intro = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = intro.current;
-    if (
-      !dialog ||
-      !new URLSearchParams(location.search).has("intro") ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-
-    dialog.showModal();
-    const duration = window.setTimeout(() => {
-      dialog.close();
-    }, 740);
-    return () => {
-      clearTimeout(duration);
-      dialog.close();
-    };
-  }, []);
-
-  return (
-    <dialog
-      className={styles.intro}
-      ref={intro}
-      aria-label={content.navigation.intro}
-    >
-      <p>LUMPY</p>
-      <div className={styles.introTemperature} aria-hidden="true">
-        <span>2400 K</span>
-        <span>4000 K</span>
-      </div>
-      <button
-        type="button"
-        className={styles.quietButton}
-        onClick={() => intro.current?.close()}
-      >
-        {content.navigation.skipIntro}
-      </button>
-    </dialog>
   );
 }
 

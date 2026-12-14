@@ -97,7 +97,7 @@
 }
 
 .quietButton:hover,
-.footerLinks a:hover {
+.footerLanguage:hover {
   color: var(--accent);
 }
 
@@ -149,17 +149,9 @@
   height: 23px;
 }
 
-.navigation,
 .headerControls {
   display: flex;
   align-items: center;
-}
-
-.navigation {
-  gap: clamp(13px, calc(2.64vw - 14.08px), 24px);
-}
-
-.headerControls {
   gap: 14px;
 }
 
@@ -167,8 +159,91 @@
   white-space: nowrap;
 }
 
-.mobileMenu {
+.sideNavigation {
+  position: fixed;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-end: max(0px, calc((100vi - var(--page-width)) / 2));
+  transform: translateY(-50%);
+}
+
+.sectionRail {
+  display: grid;
+}
+
+.sectionMarker {
+  position: relative;
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-items: end;
+  padding-inline-end: 8px;
+}
+
+.sectionTick {
+  display: block;
+  width: 12px;
+  height: 1px;
+  background: var(--text-muted);
+  transition:
+    width 180ms ease,
+    background-color 180ms ease;
+}
+
+.sectionMarker[aria-current="location"] .sectionTick,
+.sectionMarker:hover .sectionTick,
+.sectionMarker:focus-visible .sectionTick,
+.menuSection[aria-current="location"] .sectionTick {
+  width: 24px;
+  background: var(--accent);
+}
+
+.sectionName {
+  position: absolute;
+  inset-inline-end: 100%;
+  width: max-content;
+  max-width: 20ch;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: 400 var(--technical-size) / var(--technical-line)
+    var(--typeface-technical);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(4px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.sectionMarker:hover .sectionName,
+.sectionMarker:focus-visible .sectionName {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.sectionToggle {
   display: none;
+}
+
+.sectionToggleTicks {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  width: 16px;
+}
+
+.sectionToggleTicks span {
+  width: 8px;
+  height: 1px;
+  background: var(--text-muted);
+}
+
+.sectionToggleTicks span[data-current="true"] {
+  width: 16px;
+  background: var(--accent);
 }
 
 .hero {
@@ -587,6 +662,8 @@
 .wordmark {
   container-type: inline-size;
   pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .wordmark span {
@@ -598,15 +675,14 @@
   white-space: nowrap;
 }
 
-.footerMetadata,
-.footerLinks {
+.footerMetadata {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.footerLinks a {
+.footerLanguage {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -654,7 +730,31 @@
   height: 260px;
 }
 
-.menuLinks,
+.menuLinks {
+  display: grid;
+  width: 100%;
+}
+
+.menuSection {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+.menuSection:hover,
+.menuSection[aria-current="location"] {
+  color: var(--accent);
+}
+
+.overlay[data-overlay="menu"] .overlayContent {
+  gap: 4px;
+  padding: 12px;
+}
+
 .enquiryForm {
   display: grid;
   gap: 16px;
@@ -695,23 +795,36 @@
 
 .intro {
   position: fixed;
+  z-index: 4;
   inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 20px;
-  border: 0;
-  background: var(--surface);
-  color: var(--text-primary);
-  text-align: center;
-}
-
-.intro[open] {
   display: grid;
   place-content: center;
   gap: 18px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  animation: intro-exit 740ms linear forwards;
+}
+
+@keyframes intro-exit {
+  0%,
+  82% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes intro-static-exit {
+  to {
+    visibility: hidden;
+  }
 }
 
 .intro > p {
@@ -763,8 +876,49 @@
 }
 
 @media (max-width: 900px) {
-  .headerEstimate {
+  .sideNavigation,
+  .overlay[data-overlay="menu"],
+  .footer {
+    --section-toggle-size: 44px;
+    --section-toggle-inset: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .headerEstimate,
+  .sectionRail {
     display: none;
+  }
+
+  .sideNavigation {
+    inset-block: auto var(--section-toggle-inset);
+    inset-inline-end: max(8px, env(safe-area-inset-right));
+    transform: none;
+  }
+
+  .sectionToggle {
+    display: grid;
+    width: var(--section-toggle-size);
+    height: var(--section-toggle-size);
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--border-control);
+    background: var(--surface-elevated);
+  }
+
+  .overlay[data-overlay="menu"] {
+    position: fixed;
+    inset: auto max(8px, env(safe-area-inset-right))
+      calc(var(--section-toggle-inset) + var(--section-toggle-size) + 8px) auto;
+    margin: 0;
+    width: min(224px, calc(100vw - 24px));
+    max-height: calc(
+      100dvh - var(--section-toggle-inset) - var(--section-toggle-size) - 20px
+    );
+  }
+
+  .footer {
+    padding-bottom: calc(
+      var(--section-toggle-inset) + var(--section-toggle-size) + 12px
+    );
   }
 }
 
@@ -775,15 +929,6 @@
 
   .headerControls {
     gap: 10px;
-  }
-
-  .navigation {
-    display: none;
-  }
-
-  .mobileMenu {
-    display: inline-flex;
-    min-width: 44px;
   }
 
   .hero {
@@ -901,10 +1046,6 @@
     gap: 6px;
   }
 
-  .footer {
-    padding-bottom: 28px;
-  }
-
   .footerGrid {
     gap: 36px;
   }
@@ -917,22 +1058,10 @@
     align-items: flex-start;
   }
 
-  .footerLinks {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    column-gap: 8px;
-    row-gap: 0;
-  }
-
   .overlay {
     width: min(100%, 480px);
     max-height: calc(100dvh - 16px);
     margin-block: auto 0;
-  }
-
-  .overlay[data-overlay="menu"] {
-    max-height: calc(100dvh - var(--header-height) - 16px);
-    margin-block: var(--header-height) auto;
   }
 
   .overlayPhoto {
@@ -945,5 +1074,18 @@
   .scenePhoto,
   .introTemperature span {
     animation: none;
+  }
+
+  .intro {
+    animation: intro-static-exit 180ms step-end forwards;
+  }
+
+  .introTemperature span:first-child {
+    visibility: hidden;
+  }
+
+  .sectionTick,
+  .sectionName {
+    transition: none;
   }
 }

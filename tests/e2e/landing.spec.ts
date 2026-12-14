@@ -96,8 +96,8 @@ test("mobile navigation, case dialogs, answers and the language link work", asyn
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(sitePath("/"));
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const menu = page.getByRole("dialog", { name: "LUMPY", exact: true });
+  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  const menu = page.getByRole("dialog", { name: "Sections", exact: true });
   await menu.getByRole("link", { name: "Cases", exact: true }).click();
   await expect(page).toHaveURL(/#cases$/);
   await expect(menu).toBeHidden();
@@ -121,7 +121,7 @@ test("mobile navigation, case dialogs, answers and the language link work", asyn
     .getByText("How long does a project take?", { exact: true })
     .click();
   await expect(page.getByText(/We prepare an initial estimate/)).toBeVisible();
-  await page.getByRole("link", { name: "Русская версия" }).click();
+  await page.getByRole("link", { name: "Русский язык" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(
     page.getByRole("heading", { name: /Свет меняет геометрию/ }),
@@ -133,8 +133,8 @@ test("short mobile viewports keep modal navigation and case content accessible",
 }) => {
   await page.setViewportSize({ width: 360, height: 320 });
   await page.goto(sitePath("/"));
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-  const menu = page.getByRole("dialog", { name: "LUMPY", exact: true });
+  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  const menu = page.getByRole("dialog", { name: "Sections", exact: true });
   const process = menu.getByRole("link", { name: "Process", exact: true });
   await process.focus();
   await expect(process).toBeInViewport({ ratio: 1 });
@@ -244,14 +244,57 @@ test("both languages stay within the viewport and preserve the footer wordmark",
   }
 });
 
-test("reduced motion skips the intro while the full flow plays on demand", async ({
+test("the intro starts on entry with and without reduced motion", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(sitePath("/?intro=1"));
-  await expect(page.getByRole("dialog", { name: "Play intro" })).toBeHidden();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(sitePath("/?intro=1"), { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("dialog", { name: "Play intro" })).toBeVisible();
-  await expect(page.getByRole("dialog", { name: "Play intro" })).toBeHidden();
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.hasAttribute("data-entry-intro")
+      ) {
+        document.documentElement.dataset.entryIntroStarted = "true";
+      }
+    });
+  });
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(sitePath("/"));
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-entry-intro-started",
+      "true",
+    );
+    await expect(page.locator("[data-entry-intro]")).toBeHidden();
+  }
+});
+
+test("desktop section markers follow scrolling and the footer stays editorial", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath("/"));
+  await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
+
+  const rail = page.getByRole("navigation", { name: "Section navigation" });
+  await rail.getByRole("link", { name: "Cases" }).click();
+  await expect(page).toHaveURL(/#cases$/);
+  await expect(rail.getByRole("link", { name: "Cases" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+
+  await page.locator("#process").evaluate((section) => {
+    section.scrollIntoView();
+  });
+  await expect(rail.getByRole("link", { name: "Process" })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByText("LUMPY", { exact: true })).toHaveCSS(
+    "user-select",
+    "none",
+  );
+  await expect(footer.getByText(/Play intro|Website prototype/)).toHaveCount(0);
 });
