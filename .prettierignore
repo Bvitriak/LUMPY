@@ -5,3 +5,8 @@ playwright-report
 test-results
 public
 next-env.d.ts
+
+/docs/
+AGENTS.md
+AGENT.md
+Agent.md

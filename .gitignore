@@ -6,6 +6,11 @@ coverage/
 playwright-report/
 test-results/
 .audit/
+.private/
+/docs/
+AGENTS.md
+AGENT.md
+Agent.md
 *.tsbuildinfo
 next-env.d.ts
 .env*
