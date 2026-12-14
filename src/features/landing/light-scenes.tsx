@@ -79,7 +79,7 @@ export function LightScenes({ scenes }: { scenes: LandingContent["scenes"] }) {
             key={selectedScene}
             name={scenePhotos[selectedScene]}
             description={scenes.descriptions[selectedScene]}
-            sizes="(max-width: 720px) 100vw, (max-width: 1200px) 67vw, 980px"
+            sizes="auto, (max-width: 720px) 100vw, (max-width: 1200px) 67vw, 935px"
             className={styles.scenePhoto}
           />
         </div>

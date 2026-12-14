@@ -12,13 +12,13 @@ import {
 const scriptPathPattern = /^\/_next\/static\/[\w./-]+\.js$/;
 const integrityByPath = new Map<string, string>();
 
-function scriptIntegrity(contents: Buffer | string) {
+function contentIntegrity(contents: Buffer | string) {
   return `sha256-${createHash("sha256").update(contents).digest("base64")}`;
 }
 
 for (const file of await listFiles(join(exportDirectory, "_next", "static"))) {
   if (!file.endsWith(".js")) continue;
-  integrityByPath.set(exportPath(file), scriptIntegrity(await readFile(file)));
+  integrityByPath.set(exportPath(file), contentIntegrity(await readFile(file)));
 }
 
 function requiredIntegrity(pathname: string) {
@@ -49,7 +49,7 @@ for (const file of await listFiles(exportDirectory)) {
         const externalSource = /\bsrc="([^"]+)"/.exec(attributes)?.[1];
         const integrity = externalSource
           ? requiredIntegrity(externalSource)
-          : scriptIntegrity(body);
+          : contentIntegrity(body);
         scriptHashes.add(`'${integrity}'`);
         return externalSource
           ? `<script${attributes} integrity="${integrity}"></script>`
@@ -61,6 +61,12 @@ for (const file of await listFiles(exportDirectory)) {
       if (!source) throw new Error("Script preload is missing its source");
       return tag.replace(/\/>$/, ` integrity="${requiredIntegrity(source)}"/>`);
     });
+
+  const typefaceStyles = /<style id="lumpy-typefaces">([\s\S]*?)<\/style>/.exec(
+    document,
+  )?.[1];
+  if (!typefaceStyles)
+    throw new Error(`The typeface stylesheet is missing in ${relativePath}`);
 
   const scriptSources = scriptHashes.size
     ? ["'strict-dynamic'", ...scriptHashes].join(" ")
@@ -74,7 +80,7 @@ for (const file of await listFiles(exportDirectory)) {
     "connect-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
-    "style-src 'self'",
+    `style-src 'self' '${contentIntegrity(typefaceStyles)}'`,
     `script-src ${scriptSources}`,
   ].join("; ");
 
