@@ -9,6 +9,11 @@ html {
   color: var(--text-primary);
   font-family: var(--typeface-body);
   scroll-padding-top: calc(var(--header-height) + 10px);
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {

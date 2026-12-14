@@ -272,16 +272,41 @@ test("desktop section markers follow scrolling and the footer stays editorial", 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(sitePath("/"));
   await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
 
   const rail = page.getByRole("navigation", { name: "Section navigation" });
-  await rail.getByRole("link", { name: "Cases" }).click();
-  await expect(page).toHaveURL(/#cases$/);
-  await expect(rail.getByRole("link", { name: "Cases" })).toHaveAttribute(
-    "aria-current",
-    "location",
+  const cases = rail.getByRole("link", { name: "Cases" });
+  const caption = cases.getByText("Cases");
+  await cases.hover();
+  await expect(caption).toHaveCSS("opacity", "1");
+  const captionBounds = await caption.boundingBox();
+  const markerBounds = await cases
+    .locator('[aria-hidden="true"]')
+    .boundingBox();
+  if (!captionBounds || !markerBounds) throw new Error("Missing rail geometry");
+  expect(captionBounds.y + captionBounds.height).toBeLessThan(markerBounds.y);
+  expect(captionBounds.x + captionBounds.width).toBe(
+    markerBounds.x + markerBounds.width,
   );
+  await expect(caption).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await page.mouse.move(240, 240);
+  await expect(caption).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Tab");
+  await cases.focus();
+  await expect(caption).toHaveCSS("opacity", "1");
+
+  await expect(page.locator("html")).toHaveCSS("scrollbar-width", "none");
+  await page.mouse.wheel(0, 300);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+
+  await cases.click();
+  await expect(page).toHaveURL(/#cases$/);
+  await expect(cases).toHaveAttribute("aria-current", "location");
 
   await page.locator("#process").evaluate((section) => {
     section.scrollIntoView();
