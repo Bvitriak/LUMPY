@@ -61,6 +61,15 @@ test("lighting tabs support keyboard control and change the illustrated scene", 
   page,
 }) => {
   await page.goto(sitePath("/"));
+  await page.setViewportSize({ width: 1350, height: 940 });
+  const sceneImage = page.getByRole("tabpanel").getByRole("img");
+  await sceneImage.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      sceneImage.evaluate((image: HTMLImageElement) => image.currentSrc),
+    )
+    .toMatch(/scene-focus-960\.avif$/);
+
   const firstScene = page.getByRole("tab", { name: "Focus / work" });
   await firstScene.focus();
   await page.keyboard.press("ArrowRight");
