@@ -1,5 +1,7 @@
 # LUMPY
 
+[![LUMPY architectural lighting studio cover](.github/assets/lumpy-thumbnail.webp)](https://bvitriak.github.io/LUMPY/)
+
 A bilingual landing page for an architectural lighting studio.
 The production build is a static export from Next.js App Router, React, strict
 TypeScript and CSS Modules.
@@ -29,8 +31,4 @@ pnpm start
 `pnpm start` serves the production export with its security headers on loopback.
 The reports from Lighthouse are written to `test-results/lighthouse/`.
 
-- [Product scope](docs/product.md)
-- [Figma mapping and visual checks](docs/design.md)
-- [Architecture decisions](docs/decisions.md)
-- [Static hosting](docs/deploy.md)
-- [Audit](docs/audit/README.md)
+[Figma design](https://www.figma.com/design/uf813qk3GbsOaogDpBeDUu/LUMPY?node-id=0-1)

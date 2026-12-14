@@ -1,5 +1,6 @@
-import { sitePath } from "./src/lib/site-path.ts";
+import { sitePath } from "../src/lib/site-path.ts";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "@playwright/test";
 
 const localChrome =
@@ -11,8 +12,8 @@ const externalPreview = process.env.LUMPY_PREVIEW_URL;
 const baseURL = externalPreview ?? "http://127.0.0.1:4173";
 
 export default defineConfig({
-  testDir: "./tests/e2e",
-  outputDir: "./test-results/playwright",
+  testDir: "../tests/e2e",
+  outputDir: "../test-results/playwright",
   use: {
     baseURL,
     browserName: "chromium",
@@ -23,6 +24,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "node scripts/serve-export.ts",
+        cwd: fileURLToPath(new URL("../", import.meta.url)),
         url: baseURL + sitePath("/"),
         env: { PORT: "4173" },
         gracefulShutdown: { signal: "SIGTERM", timeout: 1000 },
