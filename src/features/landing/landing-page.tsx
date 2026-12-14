@@ -3,14 +3,10 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { ResponsivePhoto } from "@/components/responsive-photo";
 import { Calculator } from "./calculator";
-import {
-  casePhotos,
-  content,
-  navigationSections,
-  type Language,
-} from "./content";
+import { casePhotos, content, type Language } from "./content";
 import { LightScenes } from "./light-scenes";
 import { LandingOverlays, OverlayButton } from "./overlays";
+import { SideNavigation } from "./side-navigation";
 import styles from "./landing.module.css";
 
 type Introduction = {
@@ -67,23 +63,19 @@ export function LandingPage({ language }: { language: Language }) {
 
   return (
     <LandingOverlays content={page}>
+      <div className={styles.intro} data-entry-intro aria-hidden="true">
+        <p>LUMPY</p>
+        <div className={styles.introTemperature}>
+          <span>2400 K</span>
+          <span>4000 K</span>
+        </div>
+      </div>
       <a className={styles.skipLink} href="#top">
         {navigation.skip}
       </a>
       <header className={styles.header}>
         <div className={`${styles.constrained} ${styles.headerContent}`}>
           <Brand />
-          <nav className={styles.navigation} aria-label={navigation.label}>
-            {navigationSections.map((section, index) => (
-              <a
-                key={section}
-                className={styles.quietButton}
-                href={`#${section}`}
-              >
-                {navigation.links[index]}
-              </a>
-            ))}
-          </nav>
           <div className={styles.headerControls}>
             <p className={`${styles.technical} ${styles.headerEstimate}`}>
               {navigation.estimate}
@@ -91,15 +83,10 @@ export function LandingPage({ language }: { language: Language }) {
             <a className={styles.secondaryButton} href="#estimate">
               {navigation.estimateAction}
             </a>
-            <OverlayButton
-              className={`${styles.quietButton} ${styles.mobileMenu}`}
-              overlay={{ type: "menu" }}
-            >
-              {navigation.menu}
-            </OverlayButton>
           </div>
         </div>
       </header>
+      <SideNavigation navigation={navigation} />
 
       <main id="top" tabIndex={-1}>
         <section
@@ -258,20 +245,17 @@ export function LandingPage({ language }: { language: Language }) {
         </div>
         <div className={styles.rule} />
         <div className={`${styles.technical} ${styles.footerMetadata}`}>
-          <p>{footer.caption[0]}</p>
-          <div className={styles.footerLinks}>
-            <a href="?intro=1">{navigation.intro}</a>
-            <Link
-              href={alternatePath}
-              hrefLang={alternateLanguage}
-              lang={alternateLanguage}
-              aria-label={navigation.languageLabel}
-              prefetch={false}
-            >
-              {navigation.language}
-            </Link>
-            <p>{footer.caption[1]}</p>
-          </div>
+          <p>{footer.copyright}</p>
+          <Link
+            className={styles.footerLanguage}
+            href={alternatePath}
+            hrefLang={alternateLanguage}
+            lang={alternateLanguage}
+            aria-label={navigation.languageLabel}
+            prefetch={false}
+          >
+            {navigation.language}
+          </Link>
         </div>
       </footer>
     </LandingOverlays>
