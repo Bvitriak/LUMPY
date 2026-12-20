@@ -9,6 +9,7 @@ html {
   color: var(--text-primary);
   font-family: var(--typeface-body);
   scroll-padding-top: calc(var(--header-height) + 10px);
+  scroll-behavior: smooth;
   scrollbar-width: none;
 }
 
@@ -57,9 +58,29 @@ button {
   cursor: pointer;
 }
 
+:where(a, button, summary) {
+  transition:
+    color var(--interaction-duration) var(--interaction-easing),
+    background-color var(--interaction-duration) var(--interaction-easing),
+    border-color var(--interaction-duration) var(--interaction-easing),
+    box-shadow var(--interaction-duration) var(--interaction-easing),
+    transform var(--interaction-duration) var(--interaction-easing);
+}
+
+:where(a, button, summary):active {
+  transform: translateY(1px);
+}
+
+picture,
+img {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 img {
   display: block;
   max-width: 100%;
+  -webkit-user-drag: none;
 }
 
 :focus-visible {
@@ -68,6 +89,16 @@ img {
 }
 
 ::selection {
-  color: var(--surface);
-  background: var(--accent);
+  color: var(--text-selection);
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  :where(a, button, summary):active {
+    transform: none;
+  }
 }

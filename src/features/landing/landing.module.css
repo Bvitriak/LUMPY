@@ -1,7 +1,7 @@
 .constrained {
   width: min(100%, var(--page-width));
   margin-inline: auto;
-  padding-inline: var(--page-margin);
+  padding-inline: var(--page-margin) var(--page-margin-end);
 }
 
 .rule {
@@ -36,13 +36,6 @@
 .subheading {
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.display::selection,
-.heading::selection,
-.subheading::selection {
-  color: var(--accent);
-  background-color: transparent;
 }
 
 .display {
@@ -89,21 +82,31 @@
   min-height: 48px;
   color: var(--surface);
   background: var(--text-primary);
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .secondaryButton {
   border: 1px solid var(--border-control);
 }
 
-.primaryButton:hover {
+.primaryButton:hover,
+.primaryButton:focus-visible {
   background: var(--accent);
 }
 
-.secondaryButton:hover {
+.secondaryButton:hover,
+.secondaryButton:focus-visible {
   border-color: var(--accent);
+  color: var(--accent);
 }
 
-.quietButton:hover {
+.quietButton:hover,
+.quietButton:focus-visible,
+.brand:hover,
+.brand:focus-visible,
+.questions summary:hover,
+.questions summary:focus-visible {
   color: var(--accent);
 }
 
@@ -166,26 +169,27 @@
 }
 
 .sideNavigation {
+  display: grid;
   position: fixed;
   z-index: 2;
   inset-block-start: 50%;
-  inset-inline-end: 0;
+  inset-inline-end: env(safe-area-inset-right, 0px);
   transform: translateY(-50%);
-}
-
-.sectionRail {
-  display: grid;
 }
 
 .sectionMarker {
   --marker-inset: 8px;
   position: relative;
   display: grid;
-  width: 44px;
+  width: var(--section-rail-width);
   min-height: 44px;
   align-items: center;
   justify-items: end;
   padding-inline-end: var(--marker-inset);
+}
+
+.sectionMarker:focus-visible {
+  outline-offset: -2px;
 }
 
 .sectionTick {
@@ -194,14 +198,13 @@
   height: 1px;
   background: var(--text-muted);
   transition:
-    width 180ms ease,
-    background-color 180ms ease;
+    width var(--interaction-duration) var(--interaction-easing),
+    background-color var(--interaction-duration) var(--interaction-easing);
 }
 
 .sectionMarker[aria-current="location"] .sectionTick,
-.sectionMarker:hover .sectionTick,
-.sectionMarker:focus-visible .sectionTick,
-.menuSection[aria-current="location"] .sectionTick {
+.sectionMarker:active .sectionTick,
+.sectionMarker:focus-visible .sectionTick {
   width: 24px;
   background: var(--accent);
 }
@@ -219,34 +222,23 @@
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 180ms ease;
+  transition: opacity var(--interaction-duration) var(--interaction-easing);
 }
 
-.sectionMarker:hover .sectionName,
+.sectionMarker:active .sectionName,
 .sectionMarker:focus-visible .sectionName {
   opacity: 1;
 }
 
-.sectionToggle {
-  display: none;
-}
+@media (hover: hover) {
+  .sectionMarker:hover .sectionTick {
+    width: 24px;
+    background: var(--accent);
+  }
 
-.sectionToggleTicks {
-  display: grid;
-  justify-items: end;
-  gap: 3px;
-  width: 16px;
-}
-
-.sectionToggleTicks span {
-  width: 8px;
-  height: 1px;
-  background: var(--text-muted);
-}
-
-.sectionToggleTicks span[data-current="true"] {
-  width: 16px;
-  background: var(--accent);
+  .sectionMarker:hover .sectionName {
+    opacity: 1;
+  }
 }
 
 .hero {
@@ -374,6 +366,7 @@
 }
 
 .sceneTab:hover,
+.sceneTab:focus-visible,
 .sceneTab[aria-selected="true"] {
   color: var(--text-primary);
   border-color: var(--accent);
@@ -405,7 +398,8 @@
 }
 
 .scenePhoto {
-  animation: photograph-dissolve 180ms ease-out;
+  animation: photograph-dissolve var(--interaction-duration)
+    var(--interaction-easing);
 }
 
 @keyframes photograph-dissolve {
@@ -510,6 +504,7 @@
 
 .choice input {
   position: absolute;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -531,6 +526,16 @@
   font-size: var(--technical-size);
   line-height: var(--technical-line);
   overflow-wrap: anywhere;
+  transition:
+    color var(--interaction-duration) var(--interaction-easing),
+    border-color var(--interaction-duration) var(--interaction-easing),
+    background-color var(--interaction-duration) var(--interaction-easing),
+    box-shadow var(--interaction-duration) var(--interaction-easing),
+    transform var(--interaction-duration) var(--interaction-easing);
+}
+
+.choice:active span {
+  transform: translateY(1px);
 }
 
 .choice:hover span,
@@ -605,7 +610,7 @@
 .footerContent {
   display: grid;
   gap: var(--section-gap);
-  padding-inline: var(--page-margin);
+  padding-inline: var(--page-margin) var(--page-margin-end);
 }
 
 .footerGrid {
@@ -654,25 +659,71 @@
 }
 
 .questionIndicator {
+  position: relative;
   color: var(--accent);
   flex: 0 0 16px;
-  font: 400 14px / 1 var(--typeface-technical);
-  text-align: right;
+  height: 16px;
 }
 
-.questionIndicator::before {
-  content: "+";
+.questionIndicator::before,
+.questionIndicator::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  width: 10px;
+  height: 1px;
+  background-color: currentColor;
+  transform: translateY(-50%);
 }
 
-.questions details[open] .questionIndicator::before {
-  content: "−";
+.questionIndicator::after {
+  transform: translateY(-50%) rotate(90deg);
+  transition:
+    transform var(--interaction-duration) var(--interaction-easing),
+    opacity var(--interaction-duration) var(--interaction-easing);
+}
+
+.questions details[open] .questionIndicator::after {
+  opacity: 0;
+  transform: translateY(-50%) rotate(0deg);
+}
+
+@supports not (
+  (interpolate-size: allow-keywords) and selector(details::details-content)
+) {
+  .questions details[open] > p {
+    animation: fade-in var(--interaction-duration) var(--interaction-easing);
+  }
+}
+
+@supports (interpolate-size: allow-keywords) and
+  selector(details::details-content) {
+  .questions details {
+    interpolate-size: allow-keywords;
+  }
+
+  .questions details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--interaction-duration) var(--interaction-easing),
+      opacity var(--interaction-duration) var(--interaction-easing),
+      content-visibility var(--interaction-duration) allow-discrete;
+  }
+
+  .questions details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
 }
 
 .wordmark {
   display: grid;
   justify-items: center;
   min-width: 0;
-  margin-inline: var(--page-margin);
+  margin-inline: var(--page-margin) var(--page-margin-end);
   container-type: inline-size;
   pointer-events: none;
   -webkit-user-select: none;
@@ -704,6 +755,64 @@
   background: rgb(9 9 11 / 72%);
 }
 
+.overlay[open] {
+  animation: overlay-enter var(--interaction-duration) var(--interaction-easing)
+    both;
+}
+
+.overlay[open]::backdrop {
+  animation: fade-in var(--interaction-duration) var(--interaction-easing) both;
+}
+
+.overlay[data-closing] {
+  animation: overlay-exit var(--interaction-duration) var(--interaction-easing)
+    both;
+}
+
+.overlay[data-closing]::backdrop {
+  animation: fade-out var(--interaction-duration) var(--interaction-easing) both;
+}
+
+@keyframes overlay-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes overlay-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .overlayContent {
   display: grid;
   justify-items: start;
@@ -726,31 +835,6 @@
 
 .overlayPhoto {
   height: 260px;
-}
-
-.menuLinks {
-  display: grid;
-  width: 100%;
-}
-
-.menuSection {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 13px;
-}
-
-.menuSection:hover,
-.menuSection[aria-current="location"] {
-  color: var(--accent);
-}
-
-.overlay[data-overlay="menu"] .overlayContent {
-  gap: 4px;
-  padding: 12px;
 }
 
 .enquiryForm {
@@ -776,6 +860,11 @@
   border-radius: 0;
   background: var(--surface);
   color: var(--text-primary);
+  transition: border-color var(--interaction-duration) var(--interaction-easing);
+}
+
+.enquiryForm input:focus-visible {
+  border-color: var(--accent);
 }
 
 .enquiryForm input::placeholder {
@@ -874,49 +963,23 @@
 }
 
 @media (max-width: 900px) {
-  .sideNavigation,
-  .overlay[data-overlay="menu"],
-  .footer {
-    --section-toggle-size: 44px;
-    --section-toggle-inset: max(12px, env(safe-area-inset-bottom));
-  }
-
-  .headerEstimate,
-  .sectionRail {
+  .headerEstimate {
     display: none;
   }
 
+  .sectionMarker {
+    --marker-inset: 4px;
+  }
+}
+
+@media (max-height: 300px) {
   .sideNavigation {
-    inset-block: auto var(--section-toggle-inset);
-    inset-inline-end: max(8px, env(safe-area-inset-right));
+    inset-block-start: var(--header-height);
     transform: none;
   }
 
-  .sectionToggle {
-    display: grid;
-    width: var(--section-toggle-size);
-    height: var(--section-toggle-size);
-    padding: 0;
-    place-items: center;
-    border: 1px solid var(--border-control);
-    background: var(--surface-elevated);
-  }
-
-  .overlay[data-overlay="menu"] {
-    position: fixed;
-    inset: auto max(8px, env(safe-area-inset-right))
-      calc(var(--section-toggle-inset) + var(--section-toggle-size) + 8px) auto;
-    margin: 0;
-    width: min(224px, calc(100vw - 24px));
-    max-height: calc(
-      100dvh - var(--section-toggle-inset) - var(--section-toggle-size) - 20px
-    );
-  }
-
-  .footer {
-    padding-bottom: calc(
-      var(--section-toggle-inset) + var(--section-toggle-size) + 12px
-    );
+  .sectionMarker {
+    min-height: clamp(24px, calc((100dvh - var(--header-height)) / 4), 44px);
   }
 }
 
@@ -1066,7 +1129,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scenePhoto,
-  .introTemperature span {
+  .introTemperature span,
+  .overlay[open],
+  .overlay[open]::backdrop,
+  .overlay[data-closing],
+  .overlay[data-closing]::backdrop {
     animation: none;
   }
 
@@ -1078,8 +1145,7 @@
     visibility: hidden;
   }
 
-  .sectionTick,
-  .sectionName {
-    transition: none;
+  .choice:active span {
+    transform: none;
   }
 }

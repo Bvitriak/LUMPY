@@ -49,6 +49,7 @@ export function ResponsivePhoto({
         width={1536}
         height={1024}
         alt={description}
+        draggable={false}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"

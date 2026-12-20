@@ -5,12 +5,20 @@
   --text-primary: #f4f3ef;
   --text-muted: #a4a4aa;
   --accent: #ff9a3c;
+  --text-selection: #ffc184;
   --border-control: #626269;
   --border-subtle: rgb(244 243 239 / 9%);
   --typeface-body: Manrope, Arial, sans-serif;
   --typeface-technical: "JetBrains Mono", ui-monospace, monospace;
   --page-width: 1440px;
   --page-margin: clamp(40px, calc(5.77vw - 19.08px), 64px);
+  --section-rail-width: 44px;
+  --page-margin-end: max(
+    var(--page-margin),
+    calc(var(--section-rail-width) + env(safe-area-inset-right, 0px))
+  );
+  --interaction-duration: 180ms;
+  --interaction-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
   --column-gap: clamp(16px, calc(1.92vw - 3.69px), 24px);
   --section-spacing: clamp(44px, calc(2.885vw + 14.46px), 56px);
   --section-gap: clamp(26px, calc(1.44vw + 11.23px), 32px);
@@ -31,10 +39,17 @@
 @media (max-width: 900px) {
   :root {
     --page-margin: clamp(16px, calc(6vw - 7px), 40px);
+    --section-rail-width: 32px;
     --heading-size: 40px;
     --heading-line: 43px;
     --display-size: 47px;
     --display-line: 49px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --interaction-duration: 0ms;
   }
 }
 

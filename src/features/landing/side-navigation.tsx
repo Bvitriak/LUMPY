@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { navigationSections, type LandingContent } from "./content";
-import { OverlayButton } from "./overlays";
 import styles from "./landing.module.css";
 
 type Section = (typeof navigationSections)[number];
@@ -49,33 +48,18 @@ export function SideNavigation({
   }, []);
 
   return (
-    <div className={styles.sideNavigation}>
-      <nav className={styles.sectionRail} aria-label={navigation.label}>
-        {navigationSections.map((section, index) => (
-          <a
-            key={section}
-            className={styles.sectionMarker}
-            href={`#${section}`}
-            aria-current={section === activeSection ? "location" : undefined}
-          >
-            <span className={styles.sectionName}>
-              {navigation.links[index]}
-            </span>
-            <span className={styles.sectionTick} aria-hidden="true" />
-          </a>
-        ))}
-      </nav>
-      <OverlayButton
-        className={styles.sectionToggle}
-        label={navigation.menu}
-        overlay={{ type: "menu", section: activeSection }}
-      >
-        <span className={styles.sectionToggleTicks} aria-hidden="true">
-          {navigationSections.map((section) => (
-            <span key={section} data-current={section === activeSection} />
-          ))}
-        </span>
-      </OverlayButton>
-    </div>
+    <nav className={styles.sideNavigation} aria-label={navigation.label}>
+      {navigationSections.map((section, index) => (
+        <a
+          key={section}
+          className={styles.sectionMarker}
+          href={`#${section}`}
+          aria-current={section === activeSection ? "location" : undefined}
+        >
+          <span className={styles.sectionName}>{navigation.links[index]}</span>
+          <span className={styles.sectionTick} aria-hidden="true" />
+        </a>
+      ))}
+    </nav>
   );
 }
