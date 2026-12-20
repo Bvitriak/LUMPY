@@ -12,7 +12,7 @@
   --page-width: 1440px;
   --page-margin: clamp(40px, calc(5.77vw - 19.08px), 64px);
   --column-gap: clamp(16px, calc(1.92vw - 3.69px), 24px);
-  --section-spacing: clamp(88px, calc(5.77vw + 28.92px), 112px);
+  --section-spacing: clamp(44px, calc(2.885vw + 14.46px), 56px);
   --section-gap: clamp(26px, calc(1.44vw + 11.23px), 32px);
   --panel-padding: clamp(24px, calc(1.92vw + 4.31px), 32px);
   --header-height: clamp(64px, calc(1.92vw + 44.31px), 72px);
@@ -42,7 +42,7 @@
   :root {
     --page-margin: clamp(16px, 4.44vw, 28px);
     --column-gap: 12px;
-    --section-spacing: 64px;
+    --section-spacing: 32px;
     --section-gap: 22px;
     --panel-padding: 16px;
     --header-height: 66px;

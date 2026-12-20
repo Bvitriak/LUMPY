@@ -8,6 +8,7 @@ test-results/
 .audit/
 .private/
 /docs/
+/scripts/
 AGENTS.md
 AGENT.md
 Agent.md

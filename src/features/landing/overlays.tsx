@@ -134,7 +134,7 @@ export function LandingOverlays({
         {overlay?.type === "enquiry" && (
           <EnquiryOverlay
             content={content}
-            price={formatEstimate(selection, content.language).price}
+            price={formatEstimate(selection).price}
             close={closeOverlay}
           />
         )}
@@ -262,7 +262,7 @@ function EnquiryOverlay({
 
   function fillDemoDetails() {
     if (!nameInput.current || !contactInput.current) return;
-    nameInput.current.value = content.language === "en" ? "Alex" : "Алекс";
+    nameInput.current.value = "Alex";
     contactInput.current.value = "@lumpy_demo";
     nameInput.current.focus();
     setError(null);

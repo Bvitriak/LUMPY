@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: externalPreview
     ? undefined
     : {
-        command: "node scripts/serve-export.ts",
+        command: "node tests/support/serve-export.ts",
         cwd: fileURLToPath(new URL("../", import.meta.url)),
         url: baseURL + sitePath("/"),
         env: { PORT: "4173" },

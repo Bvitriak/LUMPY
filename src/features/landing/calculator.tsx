@@ -51,9 +51,9 @@ function CalculatorChoices<Choice extends number>({
 }
 
 export function Calculator({ content }: { content: LandingContent }) {
-  const { calculator, language } = content;
+  const { calculator } = content;
   const { selection, setSelection, openOverlay } = useLandingInteraction();
-  const { price, timeline } = formatEstimate(selection, language);
+  const { price, timeline } = formatEstimate(selection);
 
   return (
     <div className={styles.calculator}>

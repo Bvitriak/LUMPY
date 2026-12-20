@@ -91,9 +91,7 @@ test("lighting tabs support keyboard control and change the illustrated scene", 
   await expect(firstScene).toBeFocused();
 });
 
-test("mobile navigation, case dialogs, answers and the language link work", async ({
-  page,
-}) => {
+test("mobile navigation, case dialogs and answers work", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(sitePath("/"));
   await page.getByRole("button", { name: "Sections", exact: true }).click();
@@ -121,11 +119,6 @@ test("mobile navigation, case dialogs, answers and the language link work", asyn
     .getByText("How long does a project take?", { exact: true })
     .click();
   await expect(page.getByText(/We prepare an initial estimate/)).toBeVisible();
-  await page.getByRole("link", { name: "Русский язык" }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await expect(
-    page.getByRole("heading", { name: /Свет меняет геометрию/ }),
-  ).toBeVisible();
 });
 
 test("short mobile viewports keep modal navigation and case content accessible", async ({
@@ -160,88 +153,167 @@ test("static pages serve strict security headers without browser errors", async 
   page.on("console", (message) => {
     if (message.type() === "error") browserErrors.push(message.text());
   });
-  for (const pathname of ["/", "/ru/"] as const) {
-    const response = await page.goto(sitePath(pathname));
-    const headers = response?.headers() ?? {};
-    const policy = headers["content-security-policy"];
-    expect(policy).toContain("frame-ancestors 'none'");
-    expect(policy).toContain("form-action 'none'");
-    expect(policy).toContain("'strict-dynamic'");
-    expect(policy).not.toMatch(/unsafe-inline|unsafe-eval/);
-    expect(headers["x-content-type-options"]).toBe("nosniff");
-    expect(headers["strict-transport-security"]).toBe("max-age=31536000");
+  const response = await page.goto(sitePath("/"));
+  const headers = response?.headers() ?? {};
+  const policy = headers["content-security-policy"];
+  expect(policy).toContain("frame-ancestors 'none'");
+  expect(policy).toContain("form-action 'none'");
+  expect(policy).toContain("'strict-dynamic'");
+  expect(policy).not.toMatch(/unsafe-inline|unsafe-eval/);
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["strict-transport-security"]).toBe("max-age=31536000");
 
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    if (process.env.GITHUB_PAGES === "true") {
-      await expect(page.locator("head > :first-child")).toHaveAttribute(
-        "charset",
-        "utf-8",
-      );
-      const metaPolicy = page.locator(
-        'head > meta[http-equiv="Content-Security-Policy"]:nth-child(2)',
-      );
-      await expect(metaPolicy).toHaveAttribute("content", /form-action 'none'/);
-      await expect(metaPolicy).toHaveAttribute(
-        "content",
-        /script-src 'strict-dynamic'/,
-      );
-    }
-
-    const loadedTypefaces = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.fonts].filter(
-        (font) => font.family === "Manrope" && font.status === "loaded",
-      ).length;
-    });
-    expect(loadedTypefaces).toBeGreaterThanOrEqual(pathname === "/ru/" ? 2 : 1);
-    await expect
-      .poll(() =>
-        page
-          .locator("main picture img")
-          .first()
-          .evaluate(
-            (image: HTMLImageElement) =>
-              image.complete && image.naturalWidth > 0,
-          ),
-      )
-      .toBe(true);
-
-    const scriptTags = page.locator("script[src]");
-    const scriptCount = await scriptTags.count();
-    expect(scriptCount).toBeGreaterThan(0);
-    for (const tag of await scriptTags.all()) {
-      const digest = await tag.getAttribute("integrity");
-      expect(digest).toMatch(/^sha256-/);
-      expect(policy).toContain(`'${digest ?? ""}'`);
-    }
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (process.env.GITHUB_PAGES === "true") {
+    await expect(page.locator("head > :first-child")).toHaveAttribute(
+      "charset",
+      "utf-8",
+    );
+    const metaPolicy = page.locator(
+      'head > meta[http-equiv="Content-Security-Policy"]:nth-child(2)',
+    );
+    await expect(metaPolicy).toHaveAttribute("content", /form-action 'none'/);
+    await expect(metaPolicy).toHaveAttribute(
+      "content",
+      /script-src 'strict-dynamic'/,
+    );
   }
 
+  const loadedTypefaces = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter(
+      (font) => font.family === "Manrope" && font.status === "loaded",
+    ).length;
+  });
+  expect(loadedTypefaces).toBeGreaterThanOrEqual(1);
+  await expect
+    .poll(() =>
+      page
+        .locator("main picture img")
+        .first()
+        .evaluate(
+          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+        ),
+    )
+    .toBe(true);
+
+  const scriptTags = page.locator("script[src]");
+  const scriptCount = await scriptTags.count();
+  expect(scriptCount).toBeGreaterThan(0);
+  for (const tag of await scriptTags.all()) {
+    const digest = await tag.getAttribute("integrity");
+    expect(digest).toMatch(/^sha256-/);
+    expect(policy).toContain(`'${digest ?? ""}'`);
+  }
   const missing = await request.get(sitePath("/missing-page"));
   expect(missing.status()).toBe(404);
   expect(missing.headers()["content-security-policy"]).toContain(
     "frame-ancestors 'none'",
   );
   expect((await request.post(sitePath("/"), { data: {} })).status()).toBe(405);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("link[hreflang]")).toHaveCount(0);
+  expect((await request.get(sitePath("/ru/"))).status()).toBe(404);
+  expect((await request.get(sitePath("/ru"))).status()).toBe(404);
+  if (process.env.SITE_URL) {
+    const homepage = new URL(sitePath("/"), process.env.SITE_URL).href;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      homepage,
+    );
+    const sitemap = await request.get(sitePath("/sitemap.xml"));
+    expect(sitemap.ok()).toBe(true);
+    expect(await sitemap.text()).toContain(`<url><loc>${homepage}</loc></url>`);
+    expect((await sitemap.text()).match(/<loc>/g)).toHaveLength(1);
+  }
   expect(browserErrors).toEqual([]);
 });
 
-test("both languages stay within the viewport and preserve the footer wordmark", async ({
+test("the landing fits the viewport and the footer wordmark fills its width", async ({
   page,
 }) => {
-  for (const pathname of ["/", "/ru/"] as const) {
-    await page.goto(sitePath(pathname));
-    await page.evaluate(() => document.fonts.ready);
-    for (const width of [320, 360, 390, 720, 768, 1024, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth,
-      );
-      expect(overflow, `${pathname} at ${String(width)}px`).toBe(false);
-      await expect(
-        page.getByRole("contentinfo").getByText("LUMPY", { exact: true }),
-      ).toBeVisible();
+  await page.goto(sitePath("/"));
+  await page.evaluate(() => document.fonts.ready);
+  const wordmark = page
+    .getByRole("contentinfo")
+    .getByText("LUMPY", { exact: true });
+  for (const width of [320, 360, 390, 720, 768, 1024, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow, `At ${String(width)}px`).toBe(false);
+    const ink = await wordmark.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) throw new Error("Missing canvas context");
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      context.letterSpacing = style.letterSpacing;
+      const metrics = context.measureText(element.textContent);
+      const bounds = element.getBoundingClientRect();
+      const header = document.querySelector("header > div");
+      if (!header) throw new Error("Missing header content");
+      const margin = parseFloat(getComputedStyle(header).paddingInlineStart);
+      return {
+        width: metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
+        left: bounds.left - metrics.actualBoundingBoxLeft,
+        right: bounds.left + metrics.actualBoundingBoxRight,
+        margin,
+      };
+    });
+    expect(ink.width).toBeGreaterThanOrEqual((width - 2 * ink.margin) * 0.98);
+    expect(ink.left).toBeGreaterThanOrEqual(0);
+    expect(ink.right).toBeLessThanOrEqual(width);
+    if (width > 900) {
+      const marker = page
+        .getByRole("navigation", { name: "Section navigation" })
+        .getByRole("link", { name: "Scenes" })
+        .locator('[aria-hidden="true"]');
+      const markerBounds = await marker.boundingBox();
+      if (!markerBounds) throw new Error("Missing section marker");
+      expect(ink.right).toBeLessThan(markerBounds.x);
     }
   }
+  await expect(wordmark).toHaveCSS("user-select", "none");
+});
+
+test("section gaps are compact", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath("/"));
+  const gap = await page.locator("#scenes").evaluate((section) => {
+    const end = section.lastElementChild;
+    const next = section.nextElementSibling?.firstElementChild;
+    if (!end || !next) throw new Error("Missing section content");
+    return (
+      next.getBoundingClientRect().top - end.getBoundingClientRect().bottom
+    );
+  });
+  expect(gap).toBe(112);
+});
+
+test("selected headings remain legible", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(sitePath("/"));
+  const selection = await page
+    .getByRole("heading", { level: 1 })
+    .evaluate((heading) => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const selected = window.getSelection();
+      selected?.removeAllRanges();
+      selected?.addRange(range);
+      const style = getComputedStyle(heading, "::selection");
+      return {
+        text: selected?.toString(),
+        background: style.backgroundColor,
+        color: style.color,
+      };
+    });
+  expect(selection).toEqual({
+    text: "Light reshapes a room faster than any remodel",
+    background: "rgba(0, 0, 0, 0)",
+    color: "rgb(255, 154, 60)",
+  });
 });
 
 test("the intro starts on entry with and without reduced motion", async ({

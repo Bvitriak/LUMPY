@@ -1,5 +1,3 @@
-import type { Language } from "./content.ts";
-
 export const properties = [0, 1, 2] as const;
 export const floorAreas = [0, 1, 2, 3] as const;
 export const controlPackages = [0, 1, 2] as const;
@@ -41,7 +39,6 @@ const dollars = new Intl.NumberFormat("en-US", {
   currency: "USD",
   maximumFractionDigits: 0,
 });
-const russianPluralRules = new Intl.PluralRules("ru");
 
 export function calculateEstimate({
   property,
@@ -70,22 +67,11 @@ export function calculateEstimate({
   };
 }
 
-export function formatEstimate(
-  selection: EstimateSelection,
-  language: Language,
-) {
+export function formatEstimate(selection: EstimateSelection) {
   const { minimum, maximum, earliest, latest } = calculateEstimate(selection);
-  const russianPlural = russianPluralRules.select(latest);
-  const russianDays = { one: "рабочий день", few: "рабочих дня" };
-  const workingDays =
-    language === "en"
-      ? "working days"
-      : russianPlural === "one" || russianPlural === "few"
-        ? russianDays[russianPlural]
-        : "рабочих дней";
 
   return {
     price: `${dollars.format(minimum)}–${dollars.format(maximum)}`,
-    timeline: `${String(earliest)}–${String(latest)} ${workingDays}`,
+    timeline: `${String(earliest)}–${String(latest)} working days`,
   };
 }

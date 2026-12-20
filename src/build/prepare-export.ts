@@ -1,4 +1,4 @@
-import { siteBasePath } from "../src/lib/site-path.ts";
+import { siteBasePath } from "../lib/site-path.ts";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -106,10 +106,8 @@ for (const file of await listFiles(exportDirectory)) {
   }
 }
 
-if (!policies["/"] || !policies["/ru/"] || !policies["/404.html"]) {
-  throw new Error(
-    "The English, Russian and missing-page exports must all have a CSP",
-  );
+if (!policies["/"] || !policies["/404.html"]) {
+  throw new Error("The homepage and missing-page exports must have a CSP");
 }
 
 const routeHeaders = Object.entries(policies).map(
@@ -140,12 +138,9 @@ await writeFile(
   `User-agent: *\nAllow: /\n${sitemapLocation ? `Sitemap: ${sitemapLocation}\n` : ""}`,
 );
 if (canonicalHomepage) {
-  const urls = ["", "ru/"].map(
-    (pathname) =>
-      `<url><loc>${new URL(pathname, canonicalHomepage).href}</loc></url>`,
-  );
+  const homepage = `<url><loc>${canonicalHomepage.href}</loc></url>`;
   await writeFile(
     join(exportDirectory, "sitemap.xml"),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${homepage}</urlset>\n`,
   );
 }

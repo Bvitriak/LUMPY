@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { ResponsivePhoto } from "@/components/responsive-photo";
 import { Calculator } from "./calculator";
-import { casePhotos, content, type Language } from "./content";
+import { casePhotos, content } from "./content";
 import { LightScenes } from "./light-scenes";
 import { LandingOverlays, OverlayButton } from "./overlays";
 import { SideNavigation } from "./side-navigation";
@@ -46,8 +45,8 @@ function Section({
   );
 }
 
-export function LandingPage({ language }: { language: Language }) {
-  const page = content[language];
+export function LandingPage() {
+  const page = content;
   const {
     navigation,
     hero,
@@ -58,8 +57,6 @@ export function LandingPage({ language }: { language: Language }) {
     process,
     footer,
   } = page;
-  const alternateLanguage = language === "en" ? "ru" : "en";
-  const alternatePath = language === "en" ? "/ru/" : "/";
 
   return (
     <LandingOverlays content={page}>
@@ -203,59 +200,54 @@ export function LandingPage({ language }: { language: Language }) {
         </Section>
       </main>
 
-      <footer className={`${styles.constrained} ${styles.footer}`}>
-        <div className={styles.rule} />
-        <div className={styles.footerGrid}>
-          <section className={styles.contact} aria-labelledby="contact-heading">
-            <p className={styles.technical}>{footer.label}</p>
-            <h2 className={styles.heading} id="contact-heading">
-              {footer.title}
-            </h2>
-            <p className={styles.muted}>{footer.description}</p>
-            <OverlayButton
-              className={styles.primaryButton}
-              overlay={{ type: "enquiry" }}
+      <footer className={styles.footer}>
+        <div className={`${styles.constrained} ${styles.footerContent}`}>
+          <div className={styles.rule} />
+          <div className={styles.footerGrid}>
+            <section
+              className={styles.contact}
+              aria-labelledby="contact-heading"
             >
-              {footer.action}
-            </OverlayButton>
-          </section>
-          <section
-            className={styles.questions}
-            aria-labelledby="questions-heading"
-          >
-            <h2 className={styles.eyebrow} id="questions-heading">
-              {footer.questionsLabel}
-            </h2>
-            {footer.questions.map(([question, answer]) => (
-              <details key={question}>
-                <summary>
-                  {question}
-                  <span
-                    className={styles.questionIndicator}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className={styles.muted}>{answer}</p>
-              </details>
-            ))}
-          </section>
+              <p className={styles.technical}>{footer.label}</p>
+              <h2 className={styles.heading} id="contact-heading">
+                {footer.title}
+              </h2>
+              <p className={styles.muted}>{footer.description}</p>
+              <OverlayButton
+                className={styles.primaryButton}
+                overlay={{ type: "enquiry" }}
+              >
+                {footer.action}
+              </OverlayButton>
+            </section>
+            <section
+              className={styles.questions}
+              aria-labelledby="questions-heading"
+            >
+              <h2 className={styles.eyebrow} id="questions-heading">
+                {footer.questionsLabel}
+              </h2>
+              {footer.questions.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <span
+                      className={styles.questionIndicator}
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className={styles.muted}>{answer}</p>
+                </details>
+              ))}
+            </section>
+          </div>
         </div>
         <div className={styles.wordmark} aria-hidden="true">
           <span>LUMPY</span>
         </div>
-        <div className={styles.rule} />
-        <div className={`${styles.technical} ${styles.footerMetadata}`}>
-          <p>{footer.copyright}</p>
-          <Link
-            className={styles.footerLanguage}
-            href={alternatePath}
-            hrefLang={alternateLanguage}
-            lang={alternateLanguage}
-            aria-label={navigation.languageLabel}
-            prefetch={false}
-          >
-            {navigation.language}
-          </Link>
+        <div className={styles.footerContent}>
+          <div className={styles.rule} />
+          <p className={styles.technical}>{footer.copyright}</p>
         </div>
       </footer>
     </LandingOverlays>
