@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function MissingPage() {
   return (
-    <LandingDocument language="en">
+    <LandingDocument>
       <main className={`${styles.constrained} ${styles.section}`}>
         <p className={styles.eyebrow}>404</p>
         <h1 className={styles.heading}>Page not found</h1>

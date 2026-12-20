@@ -6,7 +6,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Include the page language, browser and viewport width.
+      description: Include the browser and viewport width.
     validations:
       required: true
   - type: textarea

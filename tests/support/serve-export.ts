@@ -1,4 +1,4 @@
-import { siteBasePath, sitePath } from "../src/lib/site-path.ts";
+import { siteBasePath, sitePath } from "../../src/lib/site-path.ts";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname } from "node:path";
@@ -8,7 +8,7 @@ import {
   exportPath,
   listFiles,
   sharedSecurityHeaders,
-} from "./export-files.ts";
+} from "../../src/build/export-files.ts";
 
 const contentTypes: Readonly<Record<string, string>> = {
   ".avif": "image/avif",
@@ -76,10 +76,6 @@ const server = createServer((request, response) => {
   pathname = pathname.startsWith(`${siteBasePath}/`)
     ? pathname.slice(siteBasePath.length)
     : "";
-  if (pathname === "/ru") {
-    response.writeHead(308, { Location: sitePath("/ru/") }).end();
-    return;
-  }
   const filePath = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
   const file = files.get(filePath);
   const selectedFile = file ?? fallback;

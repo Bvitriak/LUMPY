@@ -64,12 +64,9 @@ test("every calculator choice matches the Figma estimate and workdays", () => {
   expect(estimates).toEqual(referenceEstimates);
 });
 
-test("the initial estimate uses USD and localized workdays", () => {
-  expect(formatEstimate(initialEstimateSelection, "en")).toEqual({
+test("the initial estimate uses USD and English workdays", () => {
+  expect(formatEstimate(initialEstimateSelection)).toEqual({
     price: "$1,400–$1,950",
     timeline: "15–22 working days",
   });
-  expect(formatEstimate(initialEstimateSelection, "ru").timeline).toBe(
-    "15–22 рабочих дня",
-  );
 });
