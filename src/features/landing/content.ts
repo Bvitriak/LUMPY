@@ -8,7 +8,6 @@ export const content = {
     links: ["Scenes", "Estimate", "Cases", "Process"],
     estimate: "Estimate in 48 hours",
     estimateAction: "Get estimate",
-    menu: "Sections",
     label: "Section navigation",
     skip: "Skip to content",
   },

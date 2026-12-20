@@ -94,11 +94,23 @@ test("lighting tabs support keyboard control and change the illustrated scene", 
 test("mobile navigation, case dialogs and answers work", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(sitePath("/"));
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
-  const menu = page.getByRole("dialog", { name: "Sections", exact: true });
-  await menu.getByRole("link", { name: "Cases", exact: true }).click();
+  const rail = page.getByRole("navigation", { name: "Section navigation" });
+  await expect(rail.getByRole("link")).toHaveCount(4);
+  await expect(
+    page.getByRole("button", { name: "Sections", exact: true }),
+  ).toHaveCount(0);
+  for (const link of await rail.getByRole("link").all()) {
+    await expect(link).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(link).toHaveCSS("border-top-width", "0px");
+    const bounds = await link.boundingBox();
+    if (!bounds) throw new Error("Missing mobile navigation target");
+    expect(bounds.width).toBeGreaterThanOrEqual(24);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+  }
+  const cases = rail.getByRole("link", { name: "Cases", exact: true });
+  await cases.click();
   await expect(page).toHaveURL(/#cases$/);
-  await expect(menu).toBeHidden();
+  await expect(cases).toHaveAttribute("aria-current", "location");
 
   for (const title of [
     "Apartment with a study",
@@ -121,17 +133,15 @@ test("mobile navigation, case dialogs and answers work", async ({ page }) => {
   await expect(page.getByText(/We prepare an initial estimate/)).toBeVisible();
 });
 
-test("short mobile viewports keep modal navigation and case content accessible", async ({
+test("short mobile viewports keep section navigation and case content accessible", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 320 });
   await page.goto(sitePath("/"));
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
-  const menu = page.getByRole("dialog", { name: "Sections", exact: true });
-  const process = menu.getByRole("link", { name: "Process", exact: true });
+  const rail = page.getByRole("navigation", { name: "Section navigation" });
+  const process = rail.getByRole("link", { name: "Process", exact: true });
   await process.focus();
   await expect(process).toBeInViewport({ ratio: 1 });
-  await page.keyboard.press("Escape");
 
   const trigger = page.getByRole("button", {
     name: "View case study · Apartment with a study",
@@ -253,26 +263,26 @@ test("the landing fits the viewport and the footer wordmark fills its width", as
       const bounds = element.getBoundingClientRect();
       const header = document.querySelector("header > div");
       if (!header) throw new Error("Missing header content");
-      const margin = parseFloat(getComputedStyle(header).paddingInlineStart);
+      const headerStyle = getComputedStyle(header);
       return {
         width: metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
         left: bounds.left - metrics.actualBoundingBoxLeft,
         right: bounds.left + metrics.actualBoundingBoxRight,
-        margin,
+        margins:
+          parseFloat(headerStyle.paddingInlineStart) +
+          parseFloat(headerStyle.paddingInlineEnd),
       };
     });
-    expect(ink.width).toBeGreaterThanOrEqual((width - 2 * ink.margin) * 0.98);
+    expect(ink.width).toBeGreaterThanOrEqual((width - ink.margins) * 0.98);
     expect(ink.left).toBeGreaterThanOrEqual(0);
     expect(ink.right).toBeLessThanOrEqual(width);
-    if (width > 900) {
-      const marker = page
-        .getByRole("navigation", { name: "Section navigation" })
-        .getByRole("link", { name: "Scenes" })
-        .locator('[aria-hidden="true"]');
-      const markerBounds = await marker.boundingBox();
-      if (!markerBounds) throw new Error("Missing section marker");
-      expect(ink.right).toBeLessThan(markerBounds.x);
-    }
+    const marker = page
+      .getByRole("navigation", { name: "Section navigation" })
+      .getByRole("link", { name: "Scenes" })
+      .locator('[aria-hidden="true"]');
+    const markerBounds = await marker.boundingBox();
+    if (!markerBounds) throw new Error("Missing section marker");
+    expect(ink.right).toBeLessThan(markerBounds.x);
   }
   await expect(wordmark).toHaveCSS("user-select", "none");
 });
@@ -291,7 +301,9 @@ test("section gaps are compact", async ({ page }) => {
   expect(gap).toBe(112);
 });
 
-test("selected headings remain legible", async ({ page }) => {
+test("all selectable text has a legible highlight and images cannot be selected or dragged", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(sitePath("/"));
   const selection = await page
@@ -312,8 +324,66 @@ test("selected headings remain legible", async ({ page }) => {
   expect(selection).toEqual({
     text: "Light reshapes a room faster than any remodel",
     background: "rgba(0, 0, 0, 0)",
-    color: "rgb(255, 154, 60)",
+    color: "rgb(255, 193, 132)",
   });
+  for (const text of [
+    page.locator("main h1 + p"),
+    page.getByText(
+      "Illuminance values are illustrative. We calculate the exact levels for each space.",
+    ),
+    page.getByRole("link", { name: "Explore scenes" }),
+    page.getByText("ARCHITECTURAL LIGHTING STUDIO", { exact: true }),
+    page.getByText("© LUMPY · ARCHITECTURAL LIGHTING STUDIO"),
+  ]) {
+    const colors = await text.evaluate((element) => {
+      const style = getComputedStyle(element, "::selection");
+      return [style.color, style.backgroundColor];
+    });
+    expect(colors).toEqual(["rgb(255, 193, 132)", "rgba(0, 0, 0, 0)"]);
+  }
+  await expect(
+    page.getByRole("link", { name: "Estimate your lighting project" }),
+  ).toHaveCSS("user-select", "none");
+  for (const image of await page.locator("img").all()) {
+    await expect(image).toHaveCSS("user-select", "none");
+    await expect(image).toHaveAttribute("draggable", "false");
+  }
+});
+
+test("interactive controls animate and respect reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(sitePath("/"));
+  await page.locator("[data-entry-intro]").waitFor({ state: "hidden" });
+  const primary = page.getByRole("link", {
+    name: "Estimate your lighting project",
+  });
+  const controls = [
+    primary,
+    page.getByRole("tab").first(),
+    page.locator('input[type="radio"] + span').first(),
+    page.locator("summary").first(),
+    page.getByRole("button", { name: "Contact the studio" }),
+  ];
+  for (const control of controls) {
+    await expect(control).toHaveCSS("transition-duration", /0\.18s/);
+  }
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  await primary.hover();
+  await expect(primary).toHaveCSS("background-color", "rgb(255, 154, 60)");
+  await page.mouse.down();
+  await expect(primary).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 1)");
+  await page.mouse.move(8, 8);
+  await page.mouse.up();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  for (const control of controls) {
+    const durations = await control.evaluate((element) =>
+      getComputedStyle(element).transitionDuration.split(",").map(parseFloat),
+    );
+    expect(durations.every((duration) => duration === 0)).toBe(true);
+  }
 });
 
 test("the intro starts on entry with and without reduced motion", async ({

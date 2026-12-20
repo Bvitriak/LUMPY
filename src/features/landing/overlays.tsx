@@ -12,7 +12,7 @@ import {
   type SetStateAction,
 } from "react";
 import { ResponsivePhoto } from "@/components/responsive-photo";
-import { casePhotos, navigationSections, type LandingContent } from "./content";
+import { casePhotos, type LandingContent } from "./content";
 import {
   formatEstimate,
   initialEstimateSelection,
@@ -20,10 +20,7 @@ import {
 } from "./estimate";
 import styles from "./landing.module.css";
 
-type Overlay =
-  | { type: "menu"; section: (typeof navigationSections)[number] | null }
-  | { type: "enquiry" }
-  | { type: "case"; index: number };
+type Overlay = { type: "enquiry" } | { type: "case"; index: number };
 
 type LandingInteraction = {
   openOverlay: (overlay: Overlay, trigger: HTMLButtonElement) => void;
@@ -69,10 +66,18 @@ export function LandingOverlays({
   }
 
   function closeOverlay() {
-    dialog.current?.close();
-    overlayTrigger.current?.focus({ preventScroll: true });
-    overlayTrigger.current = null;
-    setOverlay(null);
+    const element = dialog.current;
+    if (!element?.open || element.hasAttribute("data-closing")) return;
+    element.setAttribute("data-closing", "");
+    void Promise.allSettled(
+      element.getAnimations().map((animation) => animation.finished),
+    ).then(() => {
+      element.close();
+      element.removeAttribute("data-closing");
+      overlayTrigger.current?.focus({ preventScroll: true });
+      overlayTrigger.current = null;
+      setOverlay(null);
+    });
   }
 
   return (
@@ -82,7 +87,6 @@ export function LandingOverlays({
       {children}
       <dialog
         className={styles.overlay}
-        data-overlay={overlay?.type}
         ref={dialog}
         aria-labelledby={overlay ? "overlay-title" : undefined}
         onCancel={(event) => {
@@ -93,37 +97,6 @@ export function LandingOverlays({
           if (event.target === event.currentTarget) closeOverlay();
         }}
       >
-        {overlay?.type === "menu" && (
-          <div className={styles.overlayContent}>
-            <OverlayHeader
-              label={content.navigation.menu}
-              closeLabel={content.request.close}
-              close={closeOverlay}
-            />
-            <nav
-              className={styles.menuLinks}
-              aria-label={content.navigation.label}
-            >
-              {navigationSections.map((section, index) => (
-                <a
-                  key={section}
-                  className={styles.menuSection}
-                  href={`#${section}`}
-                  aria-current={
-                    section === overlay.section ? "location" : undefined
-                  }
-                  onClick={() => {
-                    overlayTrigger.current = null;
-                    closeOverlay();
-                  }}
-                >
-                  {content.navigation.links[index]}
-                  <span className={styles.sectionTick} aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-          </div>
-        )}
         {overlay?.type === "case" && (
           <CaseOverlay
             content={content}
