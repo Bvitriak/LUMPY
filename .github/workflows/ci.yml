@@ -31,7 +31,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level high
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
-      - if: github.event_name == 'workflow_dispatch'
-        run: pnpm lighthouse

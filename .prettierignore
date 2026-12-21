@@ -3,6 +3,7 @@ out
 pnpm-lock.yaml
 playwright-report
 test-results
+/tests/
 public
 next-env.d.ts
 
@@ -10,3 +11,4 @@ next-env.d.ts
 AGENTS.md
 AGENT.md
 Agent.md
+/.pnpm-store/

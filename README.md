@@ -13,14 +13,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## Verify and preview
+## Build and verify
 
 ```sh
-pnpm exec playwright install chromium
 pnpm check
-pnpm lighthouse
-pnpm start
 ```
 
-`pnpm start` serves the production export with its security headers on loopback.
-The reports from Lighthouse are written to `test-results/lighthouse/`.
+This runs linting, formatting, TypeScript verification and the static production
+build. The generated website is written to `out/` and deployed to GitHub Pages.

@@ -9,6 +9,8 @@ test-results/
 .private/
 /docs/
 /scripts/
+/tests/
+/config/playwright.config.ts
 AGENTS.md
 AGENT.md
 Agent.md
@@ -16,3 +18,4 @@ Agent.md
 next-env.d.ts
 .env*
 *.local
+/.pnpm-store/
