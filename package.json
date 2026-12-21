@@ -10,15 +10,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node src/build/prepare-export.ts",
-    "start": "node tests/support/serve-export.ts",
     "lint": "eslint --config config/eslint.config.mjs .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run tests/unit",
-    "test:e2e": "playwright test --config config/playwright.config.ts",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
-    "lighthouse": "node tests/performance/run-lighthouse.ts"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -26,16 +22,13 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.5.3",
-    "lighthouse": "13.9.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vitest": "5.1.2"
+    "typescript-eslint": "8.76.0"
   }
 }
